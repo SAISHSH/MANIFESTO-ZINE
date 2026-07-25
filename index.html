@@ -27,7 +27,7 @@
             overflow: hidden;
         }
 
-        /* Top Bar */
+        /* Header Bar */
         header {
             width: 100%;
             padding: 15px 30px;
@@ -38,6 +38,7 @@
             text-transform: uppercase;
             letter-spacing: 2px;
             font-size: 0.8rem;
+            z-index: 10;
         }
 
         header .title {
@@ -45,7 +46,7 @@
             color: #e63946;
         }
 
-        /* Container centering the Flipbook */
+        /* Main Viewport */
         .viewport {
             flex: 1;
             width: 100%;
@@ -53,17 +54,20 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
+            position: relative;
         }
 
-        .flip-book {
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-            display: none; /* Hidden until initialization */
+        /* Fixes for Wrapper Background and Phantom Canvas Bounds */
+        .stpageflip--container, 
+        .stpageflip--wrapper, 
+        #book {
+            background: transparent !important;
+            box-shadow: none !important;
+            display: none; /* Hidden until loaded */
         }
 
         .page {
-            background-color: #111;
-            background-size: cover;
-            background-position: center;
+            background-color: transparent !important;
         }
 
         .page-content {
@@ -78,6 +82,7 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
         }
 
         /* Bottom Controls Bar */
@@ -92,6 +97,7 @@
             background: #111;
             border-top: 1px solid #222;
             border-radius: 8px 8px 0 0;
+            z-index: 10;
         }
 
         .btn {
@@ -140,8 +146,8 @@
     </header>
 
     <div class="viewport">
-        <div id="book" class="flip-book">
-            <!-- 52 Pages dynamically inserted via JS or hardcoded -->
+        <div id="book">
+            <!-- 52 Pages generated via JS -->
         </div>
     </div>
 
@@ -161,7 +167,7 @@
             const totalPages = 52;
             const bookContainer = document.getElementById('book');
 
-            // Generate Page elements dynamically for Artboard 1 to 52
+            // Generate 52 page divs dynamically
             for (let i = 1; i <= totalPages; i++) {
                 const pageDiv = document.createElement('div');
                 pageDiv.className = 'page';
@@ -179,7 +185,7 @@
                 bookContainer.appendChild(pageDiv);
             }
 
-            // Initialize StPageFlip with cover settings
+            // Initialize PageFlip with cover auto-centering
             const pageFlip = new St.PageFlip(bookContainer, {
                 width: 500,  // Base page width
                 height: 700, // Base page height
@@ -189,13 +195,14 @@
                 minHeight: 420,
                 maxHeight: 840,
                 drawShadow: true,
-                showCover: true, // Auto-centers cover and back pages
-                usePortrait: true,
-                maxShadowOpacity: 0.8,
+                showCover: true,        // Centers cover and back pages!
+                showPageCorners: false, // Prevents weird corners on dark canvas
+                usePortrait: false,     // Ensures single cover centers correctly
+                maxShadowOpacity: 0.6,
                 mobileScrollSupport: false
             });
 
-            // Load pages into PageFlip engine
+            // Load HTML elements into flip engine
             pageFlip.loadFromHTML(document.querySelectorAll('.page'));
             bookContainer.style.display = 'block';
 
@@ -205,17 +212,15 @@
             const pageSlider = document.getElementById('pageSlider');
             const pageCounter = document.getElementById('pageCounter');
 
-            // Button Events
+            // Control Handlers
             prevBtn.addEventListener('click', () => pageFlip.flipPrev());
             nextBtn.addEventListener('click', () => pageFlip.flipNext());
 
-            // Slider Drag Event
             pageSlider.addEventListener('input', (e) => {
                 const pageIndex = parseInt(e.target.value) - 1;
                 pageFlip.flip(pageIndex);
             });
 
-            // Sync Slider & Counter when pages turn
             pageFlip.on('flip', (e) => {
                 const currentPage = e.data + 1;
                 pageSlider.value = currentPage;
