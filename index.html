@@ -4,10 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MANIFESTO ZINE // ARCHIVE READER</title>
-    
-    <!-- StPageFlip CDN -->
     <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
-
     <style>
         * {
             box-sizing: border-box;
@@ -16,7 +13,7 @@
         }
 
         body {
-            background-color: #0d0d0d;
+            background-color: #0b0b0b;
             color: #ffffff;
             font-family: 'Courier New', Courier, monospace;
             height: 100vh;
@@ -27,47 +24,38 @@
             overflow: hidden;
         }
 
-        /* Header Bar */
         header {
             width: 100%;
-            padding: 15px 30px;
+            padding: 12px 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #222;
-            text-transform: uppercase;
+            border-bottom: 1px solid #1a1a1a;
+            font-size: 0.75rem;
             letter-spacing: 2px;
-            font-size: 0.8rem;
-            z-index: 10;
+            text-transform: uppercase;
         }
 
         header .title {
+            color: #ff3333;
             font-weight: bold;
-            color: #e63946;
         }
 
-        /* Main Viewport */
         .viewport {
             flex: 1;
             width: 100%;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
-            position: relative;
+            overflow: hidden;
         }
 
-        /* Fixes for Wrapper Background and Phantom Canvas Bounds */
-        .stpageflip--container, 
-        .stpageflip--wrapper, 
-        #book {
-            background: transparent !important;
-            box-shadow: none !important;
-            display: none; /* Hidden until loaded */
+        .flip-book {
+            display: none;
         }
 
         .page {
-            background-color: transparent !important;
+            background-color: #0b0b0b;
         }
 
         .page-content {
@@ -82,59 +70,46 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
         }
 
-        /* Bottom Controls Bar */
+        /* Controls styling */
         .controls {
             width: 100%;
-            max-width: 800px;
-            padding: 15px 30px;
+            padding: 12px 24px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            background: #111;
-            border-top: 1px solid #222;
-            border-radius: 8px 8px 0 0;
-            z-index: 10;
+            justify-content: center;
+            gap: 15px;
+            background: #111111;
+            border-top: 1px solid #1a1a1a;
         }
 
         .btn {
-            background: #222;
+            background: #1a1a1a;
             color: #fff;
             border: 1px solid #333;
-            padding: 8px 16px;
+            padding: 6px 14px;
             cursor: pointer;
             font-family: inherit;
-            font-size: 0.8rem;
-            transition: all 0.2s ease;
+            font-size: 0.75rem;
         }
 
         .btn:hover {
-            background: #e63946;
-            color: #fff;
-            border-color: #e63946;
-        }
-
-        .slider-container {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 15px;
+            background: #ff3333;
+            border-color: #ff3333;
         }
 
         input[type="range"] {
-            flex: 1;
-            accent-color: #e63946;
+            width: 300px;
+            accent-color: #ff3333;
             cursor: pointer;
         }
 
         .page-counter {
-            font-size: 0.8rem;
-            min-width: 80px;
+            font-size: 0.75rem;
+            color: #777;
+            min-width: 70px;
             text-align: center;
-            color: #888;
         }
     </style>
 </head>
@@ -146,20 +121,16 @@
     </header>
 
     <div class="viewport">
-        <div id="book">
-            <!-- 52 Pages generated via JS -->
-        </div>
+        <div id="book" class="flip-book"></div>
     </div>
 
     <div class="controls">
-        <button class="btn" id="prevBtn">&lt;&lt; PREV</button>
-        
-        <div class="slider-container">
-            <input type="range" id="pageSlider" min="1" max="52" value="1">
-            <span class="page-counter" id="pageCounter">1 / 52</span>
-        </div>
-
-        <button class="btn" id="nextBtn">NEXT &gt;&gt;</button>
+        <button class="btn" id="first-btn">&lt;&lt;</button>
+        <button class="btn" id="prev-btn">&lt;</button>
+        <input type="range" id="pageSlider" min="1" max="52" value="1">
+        <span class="page-counter" id="pageCounter">1 / 52</span>
+        <button class="btn" id="next-btn">&gt;</button>
+        <button class="btn" id="last-btn">&gt;&gt;</button>
     </div>
 
     <script>
@@ -167,7 +138,6 @@
             const totalPages = 52;
             const bookContainer = document.getElementById('book');
 
-            // Generate 52 page divs dynamically
             for (let i = 1; i <= totalPages; i++) {
                 const pageDiv = document.createElement('div');
                 pageDiv.className = 'page';
@@ -178,47 +148,44 @@
                 const img = document.createElement('img');
                 img.src = `Artboard ${i}.png`;
                 img.alt = `Artboard ${i}`;
-                img.loading = "lazy";
 
                 pageContent.appendChild(img);
                 pageDiv.appendChild(pageContent);
                 bookContainer.appendChild(pageDiv);
             }
 
-            // Initialize PageFlip with cover auto-centering
             const pageFlip = new St.PageFlip(bookContainer, {
-                width: 500,  // Base page width
-                height: 700, // Base page height
-                size: "stretch",
+                width: 550,
+                height: 733,
+                size: "fixed",
                 minWidth: 300,
-                maxWidth: 600,
-                minHeight: 420,
-                maxHeight: 840,
+                maxWidth: 1000,
+                minHeight: 400,
+                maxHeight: 1200,
                 drawShadow: true,
-                showCover: true,        // Centers cover and back pages!
-                showPageCorners: false, // Prevents weird corners on dark canvas
-                usePortrait: false,     // Ensures single cover centers correctly
-                maxShadowOpacity: 0.6,
+                showCover: true,
+                maxShadowOpacity: 0.5,
                 mobileScrollSupport: false
             });
 
-            // Load HTML elements into flip engine
             pageFlip.loadFromHTML(document.querySelectorAll('.page'));
             bookContainer.style.display = 'block';
 
-            // UI Elements
-            const prevBtn = document.getElementById('prevBtn');
-            const nextBtn = document.getElementById('nextBtn');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const firstBtn = document.getElementById('first-btn');
+            const lastBtn = document.getElementById('last-btn');
             const pageSlider = document.getElementById('pageSlider');
             const pageCounter = document.getElementById('pageCounter');
 
-            // Control Handlers
             prevBtn.addEventListener('click', () => pageFlip.flipPrev());
             nextBtn.addEventListener('click', () => pageFlip.flipNext());
+            firstBtn.addEventListener('click', () => pageFlip.flip(0));
+            lastBtn.addEventListener('click', () => pageFlip.flip(totalPages - 1));
 
             pageSlider.addEventListener('input', (e) => {
-                const pageIndex = parseInt(e.target.value) - 1;
-                pageFlip.flip(pageIndex);
+                const targetPage = parseInt(e.target.value) - 1;
+                pageFlip.flip(targetPage);
             });
 
             pageFlip.on('flip', (e) => {
