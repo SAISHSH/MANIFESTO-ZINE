@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MANIFESTO ZINE // ARCHIVE READER</title>
+  
+  <!-- Import StPageFlip CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: #888888;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Archive Bar */
+    header {
+      height: 38px;
+      background-color: #141414;
+      border-bottom: 1px solid #222222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25px;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    header a {
+      color: #777777;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    header a:hover {
+      color: #ffffff;
+    }
+
+    header a.active {
+      color: #e63946;
+    }
+
+    /* Viewport Area */
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background-color: #000000;
+      padding: 20px 0;
+      overflow: hidden;
+    }
+
+    .flip-book {
+      display: none;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.95);
+    }
+
+    .page {
+      background-color: #111111;
+      overflow: hidden;
+    }
+
+    .page img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Bottom Control Bar */
+    footer {
+      height: 48px;
+      background-color: #1a1a1a;
+      border-top: 1px solid #282828;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 0.8rem;
+      user-select: none;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-width: 200px;
+    }
+
+    .footer-center {
+      flex: 1;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ffffff;
+      cursor: pointer;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 200px;
+      justify-content: flex-end;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: #888888;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 3px;
+      transition: color 0.15s;
+    }
+
+    .btn-icon:hover {
+      color: #ffffff;
+      background-color: #2a2a2a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Archive Header -->
+  <header>
+    <a href="#">ABOUT</a>
+    <a href="#">BLOG</a>
+    <a href="#">EVENTS</a>
+    <a href="#" class="active">PROJECTS</a>
+    <a href="#">HELP</a>
+    <a href="#">DONATE ♥</a>
+    <a href="#">CONTACT</a>
+  </header>
+
+  <!-- Reader Viewport -->
+  <main>
+    <div id="book" class="flip-book"></div>
+  </main>
+
+  <!-- Bottom Reader Controls -->
+  <footer>
+    <div class="footer-left">
+      <span id="page-counter">Page — (1/52)</span>
+    </div>
+
+    <div class="footer-center">
+      <input type="range" id="page-slider" min="1" max="52" value="1">
+    </div>
+
+    <div class="footer-right">
+      <button class="btn-icon" id="first-btn" title="First Page">❮❮</button>
+      <button class="btn-icon" id="prev-btn" title="Previous Page">❮</button>
+      <button class="btn-icon" id="next-btn" title="Next Page">❯</button>
+      <button class="btn-icon" id="last-btn" title="Last Page">❯❯</button>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const bookContainer = document.getElementById('book');
+      const totalPages = 52;
+
+      // Dynamically load all 52 artboard images
+      for (let i = 1; i <= totalPages; i++) {
+        const pageDiv = document.createElement('div');
+        pageDiv.className = 'page';
+        
+        // Page 1 (Front Cover) & Page 52 (Back Cover) set to hard density for single-side closing
+        if (i === 1 || i === totalPages) {
+          pageDiv.setAttribute('data-density', 'hard');
+          pageDiv.classList.add('--cover');
+        } else {
+          pageDiv.setAttribute('data-density', 'soft');
+        }
+
+        const img = document.createElement('img');
+        img.src = `Artboard ${i}.png`;
+        img.alt = `Artboard ${i}`;
+
+        pageDiv.appendChild(img);
+        bookContainer.appendChild(pageDiv);
+      }
+
+      // Preload first image to lock native pixel aspect ratio
+      const sampleImg = new Image();
+      sampleImg.src = 'Artboard 1.png';
+      
+      sampleImg.onload = () => {
+        const maxH = Math.min(window.innerHeight - 110, 750);
+        const ratio = sampleImg.naturalWidth / sampleImg.naturalHeight;
+        const pageW = Math.round(maxH * ratio);
+
+        // Initialize Flipbook Engine
+        const pageFlip = new St.PageFlip(bookContainer, {
+          width: pageW,
+          height: maxH,
+          size: 'fixed',
+          minWidth: 200,
+          maxWidth: 1000,
+          minHeight: 300,
+          maxHeight: 1200,
+          drawShadow: true,
+          flippingTime: 650,
+          usePortrait: false,   // Keeps spread layout
+          startZIndex: 0,
+          showCover: true,      // Keeps Page 1 alone on right, Page 52 alone on left
+          autoSize: true
+        });
+
+        pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+        bookContainer.style.display = 'block';
+
+        // Interface controls sync
+        const pageCounter = document.getElementById('page-counter');
+        const pageSlider = document.getElementById('page-slider');
+
+        pageFlip.on('flip', (e) => {
+          const currentPage = e.data + 1;
+          pageCounter.innerText = `Page — (${currentPage}/${totalPages})`;
+          pageSlider.value = currentPage;
+        });
+
+        // Navigation Actions
+        document.getElementById('prev-btn').addEventListener('click', () => pageFlip.flipPrev());
+        document.getElementById('next-btn').addEventListener('click', () => pageFlip.flipNext());
+        document.getElementById('first-btn').addEventListener('click', () => pageFlip.flip(0));
+        document.getElementById('last-btn').addEventListener('click', () => pageFlip.flip(totalPages - 1));
+
+        pageSlider.addEventListener('input', (e) => {
+          const targetPage = parseInt(e.target.value) - 1;
+          pageFlip.flip(targetPage);
+        });
+      };
+    });
+  </script>
+
+</body>
+</html>
